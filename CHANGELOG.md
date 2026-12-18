@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+* Enabled the zeroize features of digest, hybrid-array and sha2 (sha2 only with
+  the `ristretto255-ciphersuite` feature), and wiped more secret temporaries
+  (thanks to [UneBaguette](https://github.com/UneBaguette) for #164)
+* Fixed `PoprfServer::evaluate` with `None` info to match the interactive
+  protocol; its output for `None` changes (resolves #166)
+
 ## 0.6.0-pre.2 (November 5, 2026)
 Migrate to the RustCrypto 0.14 / `hybrid-array` ecosystem (thanks to
 [nbari](https://github.com/nbari) for #159). This removes the dependency on

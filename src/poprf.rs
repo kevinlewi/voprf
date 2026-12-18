@@ -400,13 +400,14 @@ impl<CS: CipherSuite> PoprfServer<CS> {
             return Err(Error::Input);
         };
 
-        let tweak = compute_tweak::<CS>(self.sk, info)?;
+        let info = info.unwrap_or_default();
+        let tweak = compute_tweak::<CS>(self.sk, Some(info))?;
 
         let evaluated_element = input_element * &CS::Group::invert_scalar(tweak);
 
         let issued_element = Zeroizing::new(CS::Group::serialize_elem(evaluated_element));
 
-        server_evaluate_hash_input::<CS>(input, info, issued_element.as_slice())
+        server_evaluate_hash_input::<CS>(input, Some(info), issued_element.as_slice())
     }
 
     /// Retrieves the server's public key
@@ -810,9 +811,8 @@ mod tests {
         assert!(client_finalize_result.is_err());
     }
 
-    fn verifiable_server_evaluate<CS: CipherSuite>() {
+    fn verifiable_server_evaluate<CS: CipherSuite>(info: Option<&[u8]>) {
         let input = b"input";
-        let info = Some(b"info".as_slice());
         let mut rng = SysRng;
         let client_blind_result = PoprfClient::<CS>::blind(input, &mut rng).unwrap();
         let server = PoprfServer::<CS>::new(&mut rng).unwrap();
@@ -892,7 +892,9 @@ mod tests {
 
             verifiable_retrieval::<Ristretto255>();
             verifiable_bad_public_key::<Ristretto255>();
-            verifiable_server_evaluate::<Ristretto255>();
+            verifiable_server_evaluate::<Ristretto255>(Some(b"info"));
+            verifiable_server_evaluate::<Ristretto255>(Some(&[]));
+            verifiable_server_evaluate::<Ristretto255>(None);
 
             zeroize_verifiable_client::<Ristretto255>();
             zeroize_verifiable_server::<Ristretto255>();
@@ -900,21 +902,27 @@ mod tests {
 
         verifiable_retrieval::<NistP256>();
         verifiable_bad_public_key::<NistP256>();
-        verifiable_server_evaluate::<NistP256>();
+        verifiable_server_evaluate::<NistP256>(Some(b"info"));
+        verifiable_server_evaluate::<NistP256>(Some(&[]));
+        verifiable_server_evaluate::<NistP256>(None);
 
         zeroize_verifiable_client::<NistP256>();
         zeroize_verifiable_server::<NistP256>();
 
         verifiable_retrieval::<NistP384>();
         verifiable_bad_public_key::<NistP384>();
-        verifiable_server_evaluate::<NistP384>();
+        verifiable_server_evaluate::<NistP384>(Some(b"info"));
+        verifiable_server_evaluate::<NistP384>(Some(&[]));
+        verifiable_server_evaluate::<NistP384>(None);
 
         zeroize_verifiable_client::<NistP384>();
         zeroize_verifiable_server::<NistP384>();
 
         verifiable_retrieval::<NistP521>();
         verifiable_bad_public_key::<NistP521>();
-        verifiable_server_evaluate::<NistP521>();
+        verifiable_server_evaluate::<NistP521>(Some(b"info"));
+        verifiable_server_evaluate::<NistP521>(Some(&[]));
+        verifiable_server_evaluate::<NistP521>(None);
 
         zeroize_verifiable_client::<NistP521>();
         zeroize_verifiable_server::<NistP521>();
